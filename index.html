@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>反射神経テスト</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin: 40px;
+    }
+
+    #game-area {
+      width: 100%;
+      max-width: 500px;
+      height: 300px;
+      margin: 20px auto;
+      background-color: red;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 24px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>反射神経テスト</h1>
+  <p>画面が緑色に変わったらできるだけ早くクリックしてください</p>
+
+  <div id="game-area">
+    クリックして開始
+  </div>
+
+  <p id="result">ここに結果が表示されます</p>
+ <script>
+  const gameArea = document.getElementById("game-area");
+  const result = document.getElementById("result");
+
+  let state = "start";
+  let bestTime = Infinity;
+  let startTime;
+  let timer;
+
+  gameArea.addEventListener("click", function () {
+    if (state === "start") {
+      state = "waiting";
+      gameArea.textContent = "画面が緑になったらクリック";
+      result.textContent = "まだクリックしないでください";
+
+      const delay = Math.random() * 3000 + 2000;
+
+      timer = setTimeout(function () {
+        gameArea.style.backgroundColor = "green";
+        gameArea.textContent = "今すぐクリック！";
+        startTime = performance.now();
+        state = "ready";
+      }, delay);
+
+    } else if (state === "waiting") {
+      clearTimeout(timer);
+      gameArea.textContent = "もう一度";
+      result.textContent = "早すぎる！";
+      state = "start";
+
+    } else if (state === "ready") {
+      const reactionTime = performance.now() - startTime;
+
+      if (reactionTime < bestTime) {
+  bestTime = reactionTime;
+}
+
+result.textContent =
+  "反応時間：" + (reactionTime / 1000).toFixed(3) + " 秒" +
+  "　自己ベスト：" + (bestTime / 1000).toFixed(3) + " 秒";
+      gameArea.style.backgroundColor = "red";
+      gameArea.textContent = "もう一度";
+      state = "start";
+    }
+  });
+</script> 
+</body>
+</html>
